@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bharat Roadways</title>
-<meta name="description" content="A 3D Indian truck driving game on a 4-lane highway. Dodge cars, bikes and cows and refuel before the diesel runs out.">
+<meta name="claude:search" content="A 3D Indian truck driving game on a 4-lane highway. Dodge cars, bikes and cows and refuel before the diesel runs out. Works with a keyboard or touch buttons.">
+<meta name="description" content="A 3D Indian truck driving game on a 4-lane highway. Dodge cars, bikes and cows and refuel before the diesel runs out. Works with a keyboard or touch buttons.">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#17100d">
 <style>
 :root{color-scheme:dark}
 html,body{margin:0;height:100%;overflow:hidden;background:#8fb4d6;font:600 15px system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
@@ -42,6 +45,7 @@ button{font:700 18px system-ui,sans-serif;border:0;border-radius:12px;background
 #rot{display:none;position:fixed;inset:0;z-index:9;background:#17100d;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:20px;gap:16px;padding:24px}#rot b{font-size:64px}
 @media(orientation:portrait) and (pointer:coarse){#rot{display:flex}}
 @media(max-height:500px){#dash{bottom:2px;width:min(240px,32vw)}.pad button{width:54px;height:50px}.pad .horn{width:52px;height:52px}.pad .brake{width:64px;height:50px}.pad .gas{width:50px;height:90px}}
+@media(pointer:coarse) and (orientation:landscape){.pad{bottom:calc(env(safe-area-inset-bottom,0px) + 13vh)}.pad[style*=left]{left:calc(env(safe-area-inset-left,0px) + 6vw)!important}.pad[style*=right]{right:calc(env(safe-area-inset-right,0px) + 6vw)!important}#dash{width:min(200px,25vw);bottom:2px}}
 </style>
 </head>
 <body>
@@ -64,7 +68,7 @@ button{font:700 18px system-ui,sans-serif;border:0;border-radius:12px;background
 <p>Voices <button data-o="voice" data-v="on">On</button><button data-o="voice" data-v="off">Off</button></p>
 <p>Graphics <button data-o="gfx" data-v="high">High</button><button data-o="gfx" data-v="low">Low</button></p>
 <p><button id="abt">ⓘ About Developer</button></p><button id="resume">Done</button></div>
-<div class="p" id="about" hidden><h3>Bharat Roadways v1.0.0</h3><p>An Indian highway endless truck game built for quick, high-score runs across a busy 4-lane road.</p><h4>Features</h4><p>Simple controls (Gas, Brake, Steering) plus 5 musical truck horns.</p><p>Dodge cars, bikes, and cows while managing your fuel and truck health—refuel at petrol pumps and pick up repair supplies along the way.</p><p>3 background music tracks and light-hearted highway reactions.</p><p><b>Developer:</b> Aditya Bharti<br><b>Built with:</b> AI-assisted development, voice generation, and BGM composition<br><b>Release Date:</b> 1 January 2027<br><b>Feedback &amp; Bug Reports:</b> <a href="mailto:abqsolnsbuilds@gmail.com">abqsolnsbuilds@gmail.com</a></p><h4>Disclaimer &amp; Credits</h4><p>This game is an independent work of fiction and parody created solely for entertainment. Any references to viral memes, public figures, or popular phrases are used in a light-hearted, satirical context and do not represent or imply affiliation with any individual, organisation, or brand. Drive safely in real life.</p><button id="aclose">Close</button></div>
+<div class="p" id="about" hidden><h3>Bharat Roadways v1.0.0</h3><p>An Indian highway endless truck game built for quick, high-score runs across a busy 4-lane road.</p><h4>Features</h4><p>Simple controls (Gas, Brake, Steering) plus 5 musical truck horns.</p><p>Dodge cars, bikes, and cows while managing your fuel and truck health—refuel at petrol pumps and pick up repair supplies along the way.</p><p>3 background music tracks and light-hearted highway reactions.</p><p><b>Developer:</b> Aditya Bharti<br><b>Built with:</b> AI-assisted development, voice generation, and BGM composition<br><b>Release Date:</b> 1 January 2027<br><b>Feedback &amp; Bug Reports:</b> <a href="mailto:abqsolnsbuilds@gmail.com">abqsolnsbuilds@gmail.com</a><br><b>GitHub:</b> <a href="https://github.com/adityabhartiforai-stack/Bharat-Roadways" target="_blank" rel="noopener">Bharat-Roadways</a></p><h4>Disclaimer &amp; Credits</h4><p>This game is an independent work of fiction and parody created solely for entertainment. Any references to viral memes, public figures, or popular phrases are used in a light-hearted, satirical context and do not represent or imply affiliation with any individual, organisation, or brand. Drive safely in real life.</p><button id="aclose">Close</button></div>
 <div id="load"><div id="road"><u id="lbar"></u><img id="ltruck" src="right.webp" alt=""></div><b id="lpct">0%</b><small id="lmsg">Loading…</small></div><div id="rot"><b>📱↻</b>Rotate your phone to landscape to play</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -306,7 +310,10 @@ function pickups(dt){if(!pick_){if((nextPick-=dt)<=0){pick_=medkit();pick_.posit
  const p=pick_.position;p.z+=v*dt;p.y=1.9+Math.sin(st.t*3)*.4;pick_.rotation.y+=dt*1.6;
  if(Math.abs(p.z)<3.5&&Math.abs(p.x-truck.position.x)<2){life=Math.min(100,life+25);dropPick();if(ac&&opt.sound==='on'){tone(660,0,.12,'sine',.2);tone(990,.12,.2,'sine',.2)}$('say').textContent='+25 truck health';$('say').hidden=false;sayT=1.5}
  else if(p.z>15)dropPick()}
-$('start').onclick=()=>{reset();run=true;$('menu').hidden=true;ac=ac||new AudioContext();ac.resume();if(!snd)soundInit()};
+// phones: hide the address bar (browsers allow this only after a tap)
+function goFull(){const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!mobile||!f||document.fullscreenElement)return;
+ Promise.resolve(f.call(d,{navigationUI:'hide'})).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}
+$('start').onclick=()=>{goFull();reset();run=true;$('menu').hidden=true;ac=ac||new AudioContext();ac.resume();if(!snd)soundInit()};
 
 function update(dt){
  v+=((K.g?24:0)-v)*dt*(K.g?.35:.12);if(K.b)v-=14*dt;v=Math.max(0,v);
@@ -362,7 +369,7 @@ function apply(){$('vol').value=opt.vol;$('volt').textContent=opt.vol+'%';k=LEVE
  try{localStorage.setItem('br-opt',JSON.stringify(opt))}catch(e){}}
 for(const b of document.querySelectorAll('[data-o]'))b.onclick=()=>{opt[b.dataset.o]=b.dataset.v;apply()};
 function pause(on){paused=on;$('pm').hidden=!on;$('opts').hidden=true;if(on){hornStop();if(window.speechSynthesis)speechSynthesis.cancel()}K.g=K.b=K.l=K.r=false}
-$('gear').onclick=()=>pause(!paused);$('go').onclick=()=>pause(false);$('redo').onclick=()=>{pause(false);$('start').onclick()};
+$('gear').onclick=()=>pause(!paused);$('go').onclick=()=>{goFull();pause(false)};$('redo').onclick=()=>{pause(false);$('start').onclick()};
 $('set').onclick=$('rset').onclick=$('pset').onclick=()=>{paused=true;$('pm').hidden=true;$('opts').hidden=false};
 $('home').onclick=()=>{$('res').hidden=true;$('menu').hidden=false};$('again').onclick=()=>$('start').onclick();
 $('resume').onclick=()=>{$('opts').hidden=true;if(run)$('pm').hidden=false;else paused=false};
